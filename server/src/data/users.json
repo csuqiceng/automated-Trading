@@ -1,0 +1,10 @@
+[
+  {
+    "id": "test_user_001",
+    "email": "test@example.com",
+    "name": "测试用户",
+    "password": "$2a$12$wz1FF5sTYpgGImHpUjHCseuCD5Wou8U62EPePlxEqzb19wi9mCwJi",
+    "createdAt": "2025-08-22T13:59:06.392Z",
+    "isActive": true
+  }
+]

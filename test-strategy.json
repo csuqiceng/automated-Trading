@@ -1,0 +1,10 @@
+{
+  \"name\": \"Test MA Strategy\",
+  \"description\": \"A test moving average strategy\",
+  \"type\": \"simple_ma\",
+  \"config\": {
+    \"symbol\": \"EURUSD\",
+    \"maPeriod\": 20,
+    \"threshold\": 0.1
+  }
+}

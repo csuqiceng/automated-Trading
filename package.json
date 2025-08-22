@@ -1,0 +1,29 @@
+{
+  "name": "automated-trading",
+  "version": "1.0.0",
+  "description": "自动化交易系统 - 一个集成前端界面、后端API和交易策略的完整应用",
+  "main": "server/index.js",
+  "scripts": {
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:backend": "cd server && npm run dev",
+    "build:frontend": "cd frontend && npm run build",
+    "build:backend": "cd server && npm run build",
+    "start": "npm run start:backend",
+    "start:backend": "cd server && npm start",
+    "start:frontend": "cd frontend && npm start",
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "install:all": "npm install && cd frontend && npm install && cd ../server && npm install"
+  },
+  "keywords": [
+    "trading",
+    "automation", 
+    "finance",
+    "react",
+    "nodejs"
+  ],
+  "author": "您的姓名",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

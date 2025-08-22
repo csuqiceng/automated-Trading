@@ -1,0 +1,156 @@
+// Prisma 数据库 Schema 文件
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// 用户表
+model User {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  username    String   @unique
+  password    String
+  firstName   String?
+  lastName    String?
+  avatar      String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // 关联关系
+  accounts    Account[]
+  strategies  Strategy[]
+  trades      Trade[]
+  orders      Order[]
+
+  @@map("users")
+}
+
+// 账户表
+model Account {
+  id             String   @id @default(cuid())
+  userId         String
+  accountType    String   // DEMO, LIVE
+  balance        Float    @default(10000)
+  equity         Float    @default(10000)
+  margin         Float    @default(0)
+  freeMargin     Float    @default(10000)
+  marginLevel    Float    @default(0)
+  currency       String   @default("USD")
+  leverage       Int      @default(100)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // 关联关系
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trades     Trade[]
+  orders     Order[]
+
+  @@map("accounts")
+}
+
+// 交易策略表
+model Strategy {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  description String?
+  config      String   // JSON 格式的策略配置
+  status      String   @default("INACTIVE") // ACTIVE, INACTIVE, PAUSED
+  performance String?  // JSON格式的策略性能数据
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // 关联关系
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trades Trade[]
+  orders Order[]
+
+  @@map("strategies")
+}
+
+// 交易记录表
+model Trade {
+  id            String   @id @default(cuid())
+  userId        String
+  accountId     String
+  strategyId    String?
+  symbol        String
+  type          String   // BUY, SELL
+  volume        Float
+  openPrice     Float
+  closePrice    Float?
+  openTime      DateTime
+  closeTime     DateTime?
+  profit        Float?
+  commission    Float    @default(0)
+  swap          Float    @default(0)
+  status        String   @default("OPEN") // OPEN, CLOSED
+  comment       String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // 关联关系
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account  Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  strategy Strategy? @relation(fields: [strategyId], references: [id], onDelete: SetNull)
+
+  @@map("trades")
+}
+
+// 订单表
+model Order {
+  id          String   @id @default(cuid())
+  userId      String
+  accountId   String
+  strategyId  String?
+  symbol      String
+  type        String   // MARKET, LIMIT, STOP
+  side        String   // BUY, SELL
+  volume      Float
+  price       Float?
+  stopLoss    Float?
+  takeProfit  Float?
+  status      String   @default("PENDING") // PENDING, FILLED, CANCELLED, REJECTED
+  filledAt    DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // 关联关系
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account  Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  strategy Strategy? @relation(fields: [strategyId], references: [id], onDelete: SetNull)
+
+  @@map("orders")
+}
+
+// 市场数据表
+model MarketData {
+  id        String   @id @default(cuid())
+  symbol    String
+  timestamp DateTime
+  open      Float
+  high      Float
+  low       Float
+  close     Float
+  volume    Float
+  createdAt DateTime @default(now())
+
+  @@unique([symbol, timestamp])
+  @@map("market_data")
+}
+
+// 系统配置表
+model Config {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+  type  String @default("string") // string, number, boolean, json
+
+  @@map("configs")
+}
