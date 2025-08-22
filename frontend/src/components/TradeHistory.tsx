@@ -37,10 +37,58 @@ export default function TradeHistory() {
   const loadTrades = async () => {
     try {
       setIsLoading(true);
-      const response = await tradingApi.getTrades({ limit: 10 });
+      setError('');
       
-      if (response.success && response.data) {
-        setTrades(response.data.trades);
+      try {
+        const response = await tradingApi.getTrades({ limit: 10 });
+        
+        if (response.success && response.data) {
+          setTrades(response.data.trades);
+        }
+      } catch (apiError) {
+        console.warn('Trades API 调用失败:', apiError);
+        // 使用演示数据作为降级方案
+        const mockTrades = [
+          {
+            id: 'demo_trade_1',
+            symbol: 'EURUSD',
+            type: 'BUY',
+            volume: 0.01,
+            openPrice: 1.0850,
+            closePrice: 1.0870,
+            openTime: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
+            closeTime: new Date(Date.now() - 1000 * 60 * 10).toISOString(),
+            profit: 20.00,
+            status: 'CLOSED',
+            account: { currency: 'USD' }
+          },
+          {
+            id: 'demo_trade_2',
+            symbol: 'GBPUSD',
+            type: 'SELL',
+            volume: 0.02,
+            openPrice: 1.2700,
+            openTime: new Date(Date.now() - 1000 * 60 * 60).toISOString(),
+            profit: -15.50,
+            status: 'OPEN',
+            account: { currency: 'USD' }
+          },
+          {
+            id: 'demo_trade_3',
+            symbol: 'USDJPY',
+            type: 'BUY',
+            volume: 0.01,
+            openPrice: 149.20,
+            closePrice: 149.45,
+            openTime: new Date(Date.now() - 1000 * 60 * 90).toISOString(),
+            closeTime: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
+            profit: 12.75,
+            status: 'CLOSED',
+            account: { currency: 'USD' }
+          }
+        ];
+        setTrades(mockTrades);
+        setError('正在使用演示数据');
       }
     } catch (err: any) {
       setError('加载交易历史失败');

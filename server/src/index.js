@@ -175,13 +175,27 @@ app.post('/api/trading/orders', (req, res) => {
 });
 
 app.get('/api/trading/orders', (req, res) => {
-  const { userId, status } = req.query;
-  if (!userId) {
-    return res.status(400).json({ success: false, message: '需要userId参数' });
+  const { authorization } = req.headers;
+  const { status } = req.query;
+  
+  if (!authorization) {
+    return res.status(401).json({ success: false, message: '需要认证' });
   }
   
-  const result = tradingService.getUserOrders(userId, status);
-  res.json(result);
+  const token = authorization.replace('Bearer ', '');
+  const jwt = require('jsonwebtoken');
+  const secret = process.env.JWT_SECRET || 'your-super-secret-jwt-key';
+  
+  try {
+    const decoded = jwt.verify(token, secret);
+    const userId = decoded.userId;
+    
+    const result = tradingService.getUserOrders(userId, status);
+    res.json(result);
+  } catch (error) {
+    console.error('Token验证失败:', error);
+    res.status(401).json({ success: false, message: '无效的认证令牌' });
+  }
 });
 
 app.delete('/api/trading/orders/:orderId', (req, res) => {
@@ -211,18 +225,32 @@ app.put('/api/trading/positions/:positionId/sl-tp', (req, res) => {
 });
 
 app.get('/api/trading/trades', (req, res) => {
-  const { userId, page, limit, symbol, status } = req.query;
-  if (!userId) {
-    return res.status(400).json({ success: false, message: '需要userId参数' });
+  const { authorization } = req.headers;
+  const { page, limit, symbol, status } = req.query;
+  
+  if (!authorization) {
+    return res.status(401).json({ success: false, message: '需要认证' });
   }
   
-  const result = tradingService.getUserTrades(userId, {
-    page: parseInt(page) || 1,
-    limit: parseInt(limit) || 20,
-    symbol,
-    status
-  });
-  res.json(result);
+  const token = authorization.replace('Bearer ', '');
+  const jwt = require('jsonwebtoken');
+  const secret = process.env.JWT_SECRET || 'your-super-secret-jwt-key';
+  
+  try {
+    const decoded = jwt.verify(token, secret);
+    const userId = decoded.userId;
+    
+    const result = tradingService.getUserTrades(userId, {
+      page: parseInt(page) || 1,
+      limit: parseInt(limit) || 20,
+      symbol,
+      status
+    });
+    res.json(result);
+  } catch (error) {
+    console.error('Token验证失败:', error);
+    res.status(401).json({ success: false, message: '无效的认证令牌' });
+  }
 });
 
 app.get('/api/trading/statistics/:userId', (req, res) => {

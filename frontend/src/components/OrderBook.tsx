@@ -31,10 +31,41 @@ export default function OrderBook() {
   const loadOrders = async () => {
     try {
       setIsLoading(true);
-      const response = await tradingApi.getOrders('PENDING');
+      setError('');
       
-      if (response.success && response.data) {
-        setOrders(response.data.orders);
+      try {
+        const response = await tradingApi.getOrders('PENDING');
+        
+        if (response.success && response.data) {
+          setOrders(response.data.orders);
+        }
+      } catch (apiError) {
+        console.warn('Orders API 调用失败:', apiError);
+        // 使用演示数据作为降级方案
+        const mockOrders = [
+          {
+            id: 'demo_order_1',
+            symbol: 'EURUSD',
+            type: 'LIMIT',
+            side: 'BUY',
+            volume: 0.01,
+            price: 1.0800,
+            status: 'PENDING',
+            createdAt: new Date().toISOString()
+          },
+          {
+            id: 'demo_order_2',
+            symbol: 'GBPUSD',
+            type: 'LIMIT',
+            side: 'SELL',
+            volume: 0.02,
+            price: 1.2700,
+            status: 'PENDING',
+            createdAt: new Date(Date.now() - 1000 * 60 * 5).toISOString()
+          }
+        ];
+        setOrders(mockOrders);
+        setError('正在使用演示数据');
       }
     } catch (err: any) {
       setError('加载订单失败');
@@ -99,13 +130,13 @@ export default function OrderBook() {
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
             <p className="text-gray-500 mt-2">加载中...</p>
           </div>
-        ) : orders.length === 0 ? (
+        ) : !orders || orders.length === 0 ? (
           <div className="text-center py-8">
             <p className="text-gray-500">暂无活跃订单</p>
           </div>
         ) : (
           <div className="space-y-3">
-            {orders.map((order) => (
+            {orders && orders.map((order) => (
               <div key={order.id} className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50">
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
